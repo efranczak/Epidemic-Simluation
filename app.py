@@ -1,10 +1,13 @@
+import random
 import tkinter as tk
+
+import numpy as np
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import matplotlib.animation as animation
 
-from models import SEIR
+from models import SpatialSEIR, EMPTY, DEAD
 from plot import plot_heatmap
 
 # nazwa argumentu SEIR: (domyślna, min, max, krok)
@@ -26,7 +29,7 @@ LABELS = dict(
     I="Zakażeni (I)",
     R="Ozdrowieni / odporni (R)",
     E="Zarażeni, nie zarażający innych (E)",
-    infectionFactor="Współczynnik infekcji (β)",
+    infectionFactor="Zaraźliwość kontaktu z sąsiadem (β)",
     infectionPeroid="Okres zakaźności [dni] (γ)",
     incubationPeroid="Okres inkubacji [dni] (σ)",
     immunityPeroid="Czas odporności [dni] (ω)",
@@ -39,6 +42,15 @@ BG = "#242424"
 PANEL = "#2b2b2b"
 FG = "#e0e0e0"
 ACCENT = "#5ab0ff"
+
+
+def state_layer(field, index):
+    """Warstwa do heatmapy: puste pole / zmarły / inny stan / dany stan."""
+    out = np.zeros(field.shape, dtype=float)   # pusty teren (czarny)
+    out[field != EMPTY] = 0.28                 # zamieszkane, inny stan
+    out[field == DEAD] = 0.12                  # zmarli - dziury w mapie
+    out[field == index] = 1.0                  # osoby w danym stanie
+    return out
 
 
 def fmt(name, v):
@@ -61,6 +73,7 @@ class Window(tk.Tk):
         super().__init__()
         self.dt, self.spf, self.interval = dt, steps_per_frame, interval
         self.model = None
+        self.map_seed = random.randrange(2**31)
         self.running = False
         self._job = None
         self._resize_job = None
@@ -112,7 +125,11 @@ class Window(tk.Tk):
         self.buttonReset = tk.Button(btns, text="Reset", command=self.reset,
                                      bg=PANEL, fg=FG, relief="solid", bd=1,
                                      activebackground="#3a3a3a", pady=6)
-        self.buttonReset.pack(side="left", expand=True, fill="x", padx=(4, 0))
+        self.buttonReset.pack(side="left", expand=True, fill="x", padx=(4, 4))
+        self.buttonMap = tk.Button(btns, text="Nowa mapa", command=self.new_map,
+                                   bg=PANEL, fg=FG, relief="solid", bd=1,
+                                   activebackground="#3a3a3a", pady=6)
+        self.buttonMap.pack(side="left", expand=True, fill="x", padx=(4, 0))
 
         plot_frame = tk.Frame(self, bg=BG)
         plot_frame.grid(row=0, column=1, sticky="nsew", padx=(6, 12), pady=12)
@@ -171,7 +188,7 @@ class Window(tk.Tk):
         return {k: clean(k, s.get()) for k, s in self.entries.items()}
 
     def build(self):
-        self.model = SEIR(**self.read_params())
+        self.model = SpatialSEIR(**self.read_params(), seed=self.map_seed)
         field = self.model.get_field()
 
         self.fig.clear()
@@ -188,13 +205,13 @@ class Window(tk.Tk):
         self.images = {}
         for name, index in states.items():
             ax = self.axes[positions[name]]
-            data = (field == index).astype(float)
+            data = state_layer(field, index)
             self.images[name] = plot_heatmap(
                 data, ax=ax, cmap="inferno", vmin=0, vmax=1, title=name)
 
         self.fig.suptitle(self.model.info(), color=FG)
         self.style_axes()
-        self.canvas.draw_idle()  
+        self.canvas.draw_idle()
 
     def toggle(self):
         if self.running:
@@ -211,6 +228,10 @@ class Window(tk.Tk):
         self.buttonRun.configure(text="Start")
         self.build()
 
+    def new_map(self):
+        self.map_seed = random.randrange(2**31)
+        self.reset()
+
     def animate(self, _):
         if not self.running or self.model is None or self._busy:
             return []
@@ -226,7 +247,7 @@ class Window(tk.Tk):
             "R": self.model.R_VAL,
         }
         for name, index in states.items():
-            self.images[name].set_data((field == index).astype(float))
+            self.images[name].set_data(state_layer(field, index))
 
         self.fig.suptitle(self.model.info(), color=FG)
         return list(self.images.values())
@@ -239,7 +260,3 @@ class Window(tk.Tk):
         if self._job is not None:
             self.after_cancel(self._job)
         self._job = self.after(120, self.build)
-
-
-if __name__ == "__main__":
-    Window().mainloop()
