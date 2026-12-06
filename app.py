@@ -22,7 +22,8 @@ PARAMS = dict(
     immunityPeroid=(180, 1, 1000, 1),
     lethality=(0.1, 0, 1, 0.01),
     naturalLethality=(1 / (70 * 365), 0, 1e-3, 1e-6),
-    p_far=(0.0, 0, 0.3, 0.005)
+    p_far=(0.0, 0, 0.3, 0.005),
+    fear=(0.0, 0, 1, 0.01)
 )
 
 LABELS = dict(
@@ -36,7 +37,8 @@ LABELS = dict(
     immunityPeroid="Czas odporności [dni] (ω)",
     lethality="Śmiertelność choroby (α)",
     naturalLethality="Śmiertelność naturalna [1/dzień] (μ)",
-    p_far="Ułamek osób z dalekim kontaktem (p)"
+    p_far="Ułamek osób z dalekim kontaktem (p)",
+    fear="Redukcja podatności po kontakcie z zakażonym / strach (a)",
 )
 
 INT_PARAMS = {"S", "I", "R", "E"}
