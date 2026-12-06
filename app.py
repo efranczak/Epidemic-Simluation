@@ -22,6 +22,7 @@ PARAMS = dict(
     immunityPeroid=(180, 1, 1000, 1),
     lethality=(0.1, 0, 1, 0.01),
     naturalLethality=(1 / (70 * 365), 0, 1e-3, 1e-6),
+    p_far=(0.0, 0, 0.5, 0.005)
 )
 
 LABELS = dict(
@@ -35,6 +36,7 @@ LABELS = dict(
     immunityPeroid="Czas odporności [dni] (ω)",
     lethality="Śmiertelność choroby (α)",
     naturalLethality="Śmiertelność naturalna [1/dzień] (μ)",
+    p_far="Ułamek osób z dalekim kontaktem (p)"
 )
 
 INT_PARAMS = {"S", "I", "R", "E"}
@@ -90,7 +92,7 @@ class Window(tk.Tk):
 
         self.configure(bg=BG)
         self.title("SEIRS epidemic simulation")
-        self.geometry("1150x720")
+        self.geometry("1150x780")
         self.init_window()
 
     # ---------- UI ----------

@@ -283,7 +283,7 @@ class SpatialSEIR(Model):
     def __init__(self, S: int, I: int, R: int, E: int,
                  infectionFactor: float, infectionPeroid: float, incubationPeroid: float,
                  immunityPeroid: float, lethality: float, naturalLethality: float,
-                 seed: int | None = None, road_width: int = 2):
+                 seed: int | None = None, road_width: int = 2,  p_far: float = 0.0):
         S, I, R, E = (max(int(v), 0) for v in (S, I, R, E))
         n = max(S + I + R + E, 1)
         if S + I + R + E == 0:
@@ -310,6 +310,12 @@ class SpatialSEIR(Model):
         g[outbreak[I:]] = self.E_VAL
         g[map_rng.choice(rest, min(R, rest.size), replace=False)] = self.R_VAL
 
+        self.p_far = float(p_far)
+        link_rng = np.random.default_rng(None if seed is None else seed + 2)
+        has = link_rng.random(cells.size) < self.p_far
+        self.far_src = cells[has]
+        self.far_dst = link_rng.choice(cells, size=self.far_src.size)
+
         self.t = 0.0
         self.beta = infectionFactor
         self.gamma = 1.0 / infectionPeroid
@@ -318,7 +324,7 @@ class SpatialSEIR(Model):
         self.mu, self.alpha = naturalLethality, lethality
         mu, alpha = self.mu, self.alpha
         self.T = self.beta / (self.beta + self.gamma + alpha + mu)
-        self.R0 = 8 * self.T * self.sigma / (self.sigma + mu)
+        self.R0 = (8 + self.p_far) * self.T * self.sigma / (self.sigma + mu)
         self._count()
 
     def _count(self):
@@ -333,6 +339,12 @@ class SpatialSEIR(Model):
         mu, alpha = self.mu, self.alpha
 
         k_inf = _neighbor_sum((g == I_).astype(np.float32))
+
+        if self.far_src.size:
+            inf = (g == I_).ravel().astype(np.float32)
+            k_far = np.zeros(g.size, np.float32)
+            k_far[self.far_src] = inf[self.far_dst]
+            k_inf = k_inf + k_far.reshape(g.shape)
 
         r = self.rng.random(g.shape, dtype=np.float32)
         u = self.rng.random(g.shape, dtype=np.float32) 
