@@ -22,7 +22,7 @@ PARAMS = dict(
     immunityPeroid=(180, 1, 1000, 1),
     lethality=(0.1, 0, 1, 0.01),
     naturalLethality=(1 / (70 * 365), 0, 1e-3, 1e-6),
-    p_far=(0.0, 0, 0.5, 0.005)
+    p_far=(0.0, 0, 0.3, 0.005)
 )
 
 LABELS = dict(
