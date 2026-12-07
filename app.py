@@ -41,6 +41,13 @@ LABELS = dict(
     fear="Redukcja podatności po kontakcie z zakażonym / strach (a)",
 )
 
+PLOT_LABELS = {
+    "S" : "Podatni (S)",
+    "I" : "Zakażeni (I)",
+    "R" : "Ozdrowieni / odporni (R)",
+    "E" : "Zarażeni, nie zarażający innych (E)"
+}
+
 INT_PARAMS = {"S", "I", "R", "E"}
 
 BG = "#242424"
@@ -212,7 +219,7 @@ class Window(tk.Tk):
             ax = axes[GRID[name]]
             self.images[name] = plot_heatmap(
                 state_layer(field, index), ax=ax,
-                cmap="inferno", vmin=0, vmax=1, title=name)
+                cmap="inferno", vmin=0, vmax=1, title=PLOT_LABELS[name])
             self.style_axis(ax)
 
         self.fig.set_layout_engine("constrained")
