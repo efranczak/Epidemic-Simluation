@@ -63,7 +63,7 @@ def state_layer(field, index):
     """Warstwa do heatmapy: pusto / zmarli / inny stan / dany stan."""
     out = np.zeros(field.shape)
     out[field != EMPTY] = 0.28
-    out[field == DEAD] = 0.12
+    out[field == DEAD] = 0.06
     out[field == index] = 1.0
     return out
 

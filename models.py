@@ -381,4 +381,4 @@ class SpatialSEIR(Model):
 
     def info(self):
         return (f"t = {self.t:.1f}  R0 = {self.R0:.2f}  "
-                f"S={self.S} E={self.E} I={self.I} R={self.R}  zmarli={self.D}")
+                f"S={self.S} E={self.E} I={self.I} R={self.R}")
