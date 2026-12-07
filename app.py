@@ -12,7 +12,7 @@ from plot import plot_heatmap
 
 # nazwa: (domyślna, min, max, krok)
 PARAMS = dict(
-    S=(9990, 20, 100000, 10),
+    S=(9990, 1000, 100000, 10),
     I=(10, 0, 5000, 1),
     R=(0, 0, 100000, 10),
     E=(0, 0, 5000, 1),
